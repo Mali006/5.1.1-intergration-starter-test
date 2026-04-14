@@ -11,7 +11,6 @@ def test_button_increments_counter():
     at = AppTest.from_file("app.py").run()
 
     # Initialize the session state.
-    # Note that we use at.session_state, not st.session_state. This is the testing session_state object.
     at.session_state.count = 1
 
     # Click the button
@@ -21,16 +20,46 @@ def test_button_increments_counter():
     assert at.session_state.count == 2
 
 def test_button_decrements_counter():
-    # TODO test that the decrement button works
-    pass
+    """Test that the counter decrements and respects the zero minimum."""
+    at = AppTest.from_file("app.py").run()
+    
+    # 1. Test standard decrement
+    at.session_state.count = 5
+    at.button(key="decrement").click().run()
+    assert at.session_state.count == 4
+
+    # 2. Test zero floor boundary (should not go below 0)
+    at.session_state.count = 0
+    at.button(key="decrement").click().run()
+    assert at.session_state.count == 0
 
 def test_button_increments_counter_ten_x():
-    # TODO test that the increment button works in ten_x mode
-    pass
+    """Test that the increment button adds 10 when 10x mode is active."""
+    at = AppTest.from_file("app.py").run()
+
+    # Enable 10x mode and initialize count
+    at.checkbox(key="ten_x").check().run()
+    at.session_state.count = 0
+    
+    at.button(key="increment").click().run()
+    assert at.session_state.count == 10
 
 def test_button_decrements_counter_ten_x():
-    # TODO test that the decrement button works in ten_x mode
-    pass
+    """Test that the decrement button subtracts 10 when 10x mode is active."""
+    at = AppTest.from_file("app.py").run()
+
+    # Enable 10x mode
+    at.checkbox(key="ten_x").check().run()
+    
+    # 1. Test standard 10x decrement
+    at.session_state.count = 25
+    at.button(key="decrement").click().run()
+    assert at.session_state.count == 15
+
+    # 2. Test boundary: decrementing by 10 when current count is < 10
+    at.session_state.count = 5
+    at.button(key="decrement").click().run()
+    assert at.session_state.count == 0
 
 def test_output_text_correct():
     """Test that the text shows the correct value."""
@@ -45,5 +74,5 @@ def test_output_text_correct():
     at.checkbox(key="ten_x").check().run()
     at.button(key="increment").click().run()
 
-    # Check text value
+    # Check text value (index 0 is the "Total count is..." string)
     assert at.markdown[0].value == "Total count is 11"
